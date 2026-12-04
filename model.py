@@ -53,7 +53,9 @@ def make_op_enums():
   return UnaryOps, BinaryOps, ReduceOps, MovementOps
 
 # Step 4 - LazyBuffer
+import numpy as np
 class LazyBuffer:
+
     def __init__(self, np_array):
         # TODO: wrap np_array as an ndarray and expose shape and dtype
         self._np = np.array(np_array)
@@ -181,8 +183,14 @@ for _obj in list(globals().values()):
             if _k.__name__ == 'Function':
                 _k.apply = apply
 
-# Step 16 - Neg (not yet solved)
-# TODO: implement
+# Step 16 - Neg
+UnaryOps, _, _, _ = make_op_enums()
+class Neg(Function):
+    def forward(self, x):
+        return x.e(UnaryOps.NEG)
+    
+    def backward(self, grad_output):
+        return grad_output.e(UnaryOps.NEG)
 
 # Step 17 - Relu (not yet solved)
 # TODO: implement

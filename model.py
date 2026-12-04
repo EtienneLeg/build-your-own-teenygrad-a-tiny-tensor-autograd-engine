@@ -135,8 +135,15 @@ def permute(self, order):
     return(LazyBuffer(np.transpose(self._np,order)))
     pass
 
-# Step 13 - Function (not yet solved)
-# TODO: implement
+# Step 13 - Function
+class Function:
+
+  def __init__(self, *tensors):
+    self.needs_input_grad = list(t.requires_grad for t in tensors)
+    self.requires_grad = (True if any(self.needs_input_grad) else None if None in self.needs_input_grad else False)
+    if self.requires_grad:
+        self.parents = tensors    
+    "dans cette derniere ligne on pointe vers les antécédents du resultat par la fonction ou bien vers rien si les antécédents n'ont pas besoin d'avoir leur gradient calculé (soit parce que on les figes dans un gros modèle ou meme pour les data d'entrée ou les étiquettes par exemple)"
 
 # Step 14 - function_forward_backward_stubs (not yet solved)
 # TODO: implement

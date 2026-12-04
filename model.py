@@ -118,8 +118,11 @@ def r(self, op, axis):
             
     pass
 
-# Step 10 - lazybuffer_reshape (not yet solved)
-# TODO: implement
+# Step 10 - lazybuffer_reshape
+def reshape(self, new_shape):
+    # TODO: return a new LazyBuffer with the array reshaped to new_shape
+    return(LazyBuffer(self._np.reshape(new_shape)))
+    pass
 
 # Step 11 - lazybuffer_expand (not yet solved)
 # TODO: implement

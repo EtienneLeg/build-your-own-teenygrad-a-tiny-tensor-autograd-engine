@@ -145,8 +145,17 @@ class Function:
         self.parents = tensors    
     "dans cette derniere ligne on pointe vers les antécédents du resultat par la fonction ou bien vers rien si les antécédents n'ont pas besoin d'avoir leur gradient calculé (soit parce que on les figes dans un gros modèle ou meme pour les data d'entrée ou les étiquettes par exemple)"
 
-# Step 14 - function_forward_backward_stubs (not yet solved)
-# TODO: implement
+# Step 14 - function_forward_backward_stubs
+def function_forward_backward_stubs():
+    # TODO: attach forward and backward stubs to Function that raise NotImplementedError
+    def forward(self, *args):
+        raise NotImplementedError(f"forward not implemented for {type(self)}")
+
+    def backward(self, *args):
+        raise NotImplementedError(f"backward not implemented for {type(self)}")
+    Function.forward = forward
+    Function.backward = backward
+    pass
 
 # Step 15 - apply (not yet solved)
 # TODO: implement

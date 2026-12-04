@@ -192,8 +192,14 @@ class Neg(Function):
     def backward(self, grad_output):
         return grad_output.e(UnaryOps.NEG)
 
-# Step 17 - Relu (not yet solved)
-# TODO: implement
+# Step 17 - Relu
+class Relu(Function):
+    def forward(self, x):
+        self.ret = x.e(UnaryOps.RELU)
+        return self.ret
+    
+    def backward(self, grad_output):
+        return(LazyBuffer(grad_output._np * (self.ret._np > 0).astype(grad_output.dtype)))
 
 # Step 18 - Log (not yet solved)
 # TODO: implement

@@ -210,8 +210,14 @@ class Log(Function):
     def backward(self, grad_output):
         return(lazybuffer_binary_e(grad_output,BinaryOps.DIV, self.ret))
 
-# Step 19 - Exp (not yet solved)
-# TODO: implement
+# Step 19 - Exp
+class Exp(Function):
+    def forward(self, x):
+        self.value = x.e(UnaryOps.EXP)
+        return self.value
+    
+    def backward(self, grad_output):
+        return(lazybuffer_binary_e(grad_output,BinaryOps.MUL,self.value ))
 
 # Step 20 - Sqrt (not yet solved)
 # TODO: implement

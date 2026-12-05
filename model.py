@@ -308,12 +308,30 @@ class Max(Function):
         self.axis = axis
         self.input_shape = x.shape
         self.x = x
+        self.ret = r(x, ReduceOps.MAX, axis)
         #va me servir a retrouver le max pour savoir a qui on transmet la dérivée
-        return(r(x, ReduceOps.MAX, axis))
+        return(self.ret)
         pass
 
-# Step 29 - max_function_backward (not yet solved)
-# TODO: implement
+# Step 29 - max_function_backward
+def backward(self, grad_output):
+    # TODO: route grad_output back to the input elements that were the maximum
+    ##on va faire un mask pour detecter ou est ce qu'on transmet le gradient ou pas 
+    grad = expand(grad_output,self.input_shape)
+    max = expand(self.ret,self.x.shape)
+
+    ones = LazyBuffer.const(1.0, self.x.shape)
+    is_less = lazybuffer_binary_e(self.x, BinaryOps.CMPLT, max)
+    mask = lazybuffer_binary_e(ones, BinaryOps.SUB, is_less)
+    #en gros on fait 1 - (x<max)
+    max_count = expand(r(mask, ReduceOps.SUM, self.axis), self.x.shape)
+    norm_mask = lazybuffer_binary_e(mask, BinaryOps.DIV, max_count)
+    ##permet d'avoir le mask qui respecte que la somme des gradient soit egale a celui d'après (pour pas que ca explose si y a plusieurs elements qui valentle max)
+    return(lazybuffer_binary_e(grad,BinaryOps.MUL,norm_mask))
+    pass
+
+
+Max.backward = backward
 
 # Step 30 - Reshape (not yet solved)
 # TODO: implement

@@ -301,8 +301,16 @@ def backward(self, grad_output):
     ##en gros grad_output c'est ton grad de sortie dans la regle de la chaine mais faut dcp le mettre au bon format pour pouvoir le transferer au etat precedent ie l'expend
     return(expand(grad_output,self.input_shape))
 
-# Step 28 - max_function_forward (not yet solved)
-# TODO: implement
+# Step 28 - max_function_forward
+class Max(Function):
+    def forward(self, x, axis):
+        # TODO: reduce x with the MAX reduce op along axis and cache for backward
+        self.axis = axis
+        self.input_shape = x.shape
+        self.x = x
+        #va me servir a retrouver le max pour savoir a qui on transmet la dérivée
+        return(r(x, ReduceOps.MAX, axis))
+        pass
 
 # Step 29 - max_function_backward (not yet solved)
 # TODO: implement

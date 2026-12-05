@@ -295,8 +295,11 @@ class Sum(Function):
         self.input_shape = x.shape
         return(r(x, ReduceOps.SUM, axis))
 
-# Step 27 - sum_function_backward (not yet solved)
-# TODO: implement
+# Step 27 - sum_function_backward
+def backward(self, grad_output):
+    # TODO: broadcast the summed gradient back to the original input shape
+    ##en gros grad_output c'est ton grad de sortie dans la regle de la chaine mais faut dcp le mettre au bon format pour pouvoir le transferer au etat precedent ie l'expend
+    return(expand(grad_output,self.input_shape))
 
 # Step 28 - max_function_forward (not yet solved)
 # TODO: implement

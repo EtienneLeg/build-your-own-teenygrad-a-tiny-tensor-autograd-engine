@@ -287,8 +287,13 @@ class Div(Function):
         # TODO: return gradients for x and y (None where grad is not needed)
         pass
 
-# Step 26 - sum_function_forward (not yet solved)
-# TODO: implement
+# Step 26 - sum_function_forward
+class Sum(Function):
+    def forward(self, x, axis):
+        # TODO: Reduce x with ReduceOps.SUM over axis (keepdims) and cache shape/axis.
+        self.axis = axis
+        self.input_shape = x.shape
+        return(r(x, ReduceOps.SUM, axis))
 
 # Step 27 - sum_function_backward (not yet solved)
 # TODO: implement

@@ -254,13 +254,12 @@ class Add(Function):
 class Sub(Function):
     def forward(self, x, y):
         self.value = (x,y)
-        return(lazybuffer_binary_e(x,BinaryOps.MUL,y))
+        return(lazybuffer_binary_e(x,BinaryOps.SUB,y))
 
         pass
 
     def backward(self, grad_output):
-        return (lazybuffer_binary_e(grad_output,BinaryOps.MUL,self.value[1]) if self.needs_input_grad[0] else None,lazybuffer_binary_e(grad_output,BinaryOps.MUL,self.value[0]) if self.needs_input_grad[1] else None)
-        # TODO: return gradients for x and y (None where grad is not needed)
+        return (grad_output if self.needs_input_grad[0] else None,grad_output.e(UnaryOps.NEG) if self.needs_input_grad[1] else None)
         pass
 
 # Step 24 - Mul

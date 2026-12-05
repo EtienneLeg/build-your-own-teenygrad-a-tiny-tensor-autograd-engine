@@ -253,7 +253,6 @@ class Add(Function):
 # Step 23 - Sub
 class Sub(Function):
     def forward(self, x, y):
-        self.value = (x,y)
         return(lazybuffer_binary_e(x,BinaryOps.SUB,y))
 
         pass
@@ -275,8 +274,18 @@ class Mul(Function):
         # TODO: return gradients for x and y (None where grad is not needed)
         pass
 
-# Step 25 - Div (not yet solved)
-# TODO: implement
+# Step 25 - Div
+class Div(Function):    
+    def forward(self, x, y):
+        self.value = (x,y)
+        return(lazybuffer_binary_e(x,BinaryOps.DIV,y))
+
+        pass
+
+    def backward(self, grad_output):
+        return (lazybuffer_binary_e(grad_output,BinaryOps.DIV,self.value[1]) if self.needs_input_grad[0] else None,lazybuffer_binary_e(lazybuffer_binary_e(self.value[0],BinaryOps.MUL,grad_output.e(UnaryOps.NEG)),BinaryOps.DIV,lazybuffer_binary_e(self.value[1],BinaryOps.MUL,self.value[1]) if self.needs_input_grad[1] else None))
+        # TODO: return gradients for x and y (None where grad is not needed)
+        pass
 
 # Step 26 - sum_function_forward (not yet solved)
 # TODO: implement

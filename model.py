@@ -557,8 +557,35 @@ def bind_binary_tensor_methods():
         setattr(Tensor, dunder, method)
         ## cest comme faire : Tensor.name = method et  Tensor.f"__{name}__" = method juste on peut pas faire juste ca en python
 
-# Step 43 - bind_movement_tensor_methods (not yet solved)
-# TODO: implement
+# Step 43 - bind_movement_tensor_methods
+def bind_movement_tensor_methods():
+    # TODO: return reshape/expand/permute methods that call function_apply on movement Functions
+    class Expand(Function):
+        forward = expand_function_forward
+        backward = expand_function_backward
+    class Permute(Function) :
+        forward,backward = permute_function_forward_backward()
+
+    def _expand(self,*args):
+        if len(args) == 1:
+            shape = args[0]
+        else :
+            shape = args
+        return(Expand.apply(self,shape = shape))
+    def _reshape(self,*args):
+        if len(args) == 1:
+            shape = args[0]
+        else :
+            shape = args
+        return(Reshape.apply(self,shape = shape))
+    def _permute(self,*args):
+        if len(args) == 1:
+            order = args[0]
+        else :
+            order = args
+        return(Permute.apply(self,order = order))
+    
+    return({'reshape' : _reshape , 'expand' : _expand, 'permute' : _permute})
 
 # Step 44 - bind_reduce_tensor_methods (not yet solved)
 # TODO: implement

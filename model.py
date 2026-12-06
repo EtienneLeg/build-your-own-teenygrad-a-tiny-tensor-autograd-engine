@@ -534,8 +534,28 @@ def broadcasted(x, y):
         y = Expand.apply(y,shape = target)
     return(x,y)
 
-# Step 42 - bind_binary_tensor_methods (not yet solved)
-# TODO: implement
+# Step 42 - bind_binary_tensor_methods
+def bind_binary_tensor_methods():
+    # TODO: attach broadcasting add/sub/mul/div methods onto the Tensor class
+    def f(operation):
+
+        def fn(self, other):
+            if not isinstance(other, Tensor):
+                other = Tensor(other)
+            x, y = broadcasted(self, other)
+            return operation.apply(x, y)
+    
+        return(fn)
+
+    for name, operation in [('add', Add),('sub', Sub),('mul', Mul),('div', Div)]:
+        method = f(operation)
+        setattr(Tensor, name, method)
+        if name == 'div':
+            dunder = '__truediv__'
+        else :
+            dunder = f'__{name}__'
+        setattr(Tensor, dunder, method)
+        ## cest comme faire : Tensor.name = method et  Tensor.f"__{name}__" = method juste on peut pas faire juste ca en python
 
 # Step 43 - bind_movement_tensor_methods (not yet solved)
 # TODO: implement

@@ -465,8 +465,33 @@ def build_topological_order(tensor):
     return(order)
     pass
 
-# Step 39 - tensor_backward (not yet solved)
-# TODO: implement
+# Step 39 - tensor_backward
+def tensor_backward(root):
+  if root.grad is None:
+    root.grad = Tensor(np.ones(root.shape, dtype=np.float32))
+
+  for t in reversed(build_topological_order(root)):
+    if t._ctx is None or t.grad is None:
+      continue
+
+    grads = t._ctx.backward(t.grad.lazydata)
+    #calcule le gradient pour les parents du noeud t
+    if not isinstance(grads, (tuple, list)):
+      grads = (grads,)
+    #met le gradient sous forme de tuple si il ne l'etait pas deja 
+
+    for parent, g in zip(t._ctx.parents, grads):
+      if not parent.requires_grad or g is None:
+        continue
+        #si on a pas besoin de gradient pour ce parent ou qu'on est dans une branche morte on avance
+      if parent.grad is None:
+        #si on avait pas encore de gradient pour le parents (ie on est sur la premiere branche qui relie a lui)
+        parent.grad = Tensor(g)
+      else:
+        #si c'est pas la premiere branche qui relie a ce gradient alors on ajoute juste au gradient deja present le nouveau gradient qui vient de cette branche
+        parent.grad = Tensor(
+            LazyBuffer(parent.grad.lazydata._np + g._np)
+        )
 
 # Step 40 - bind_unary_tensor_methods (not yet solved)
 # TODO: implement

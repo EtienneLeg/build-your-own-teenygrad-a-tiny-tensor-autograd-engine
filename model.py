@@ -441,8 +441,11 @@ def tensor_creation_helpers():
     return(zeros_fn, ones_fn, full_fn)
     pass
 
-# Step 37 - tensor_randn (not yet solved)
-# TODO: implement
+# Step 37 - tensor_randn
+def tensor_randn(shape, seed=None, requires_grad=False):
+    rng = np.random.default_rng(seed)
+    u = rng.normal(0,1,shape)
+    return Tensor(u,requires_grad = requires_grad)
 
 # Step 38 - build_topological_order (not yet solved)
 # TODO: implement

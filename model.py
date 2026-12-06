@@ -301,6 +301,8 @@ def backward(self, grad_output):
     ##en gros grad_output c'est ton grad de sortie dans la regle de la chaine mais faut dcp le mettre au bon format pour pouvoir le transferer au etat precedent ie l'expend
     return(expand(grad_output,self.input_shape))
 
+Sum.backward = backward
+
 # Step 28 - max_function_forward
 class Max(Function):
     def forward(self, x, axis):
@@ -587,8 +589,37 @@ def bind_movement_tensor_methods():
     
     return({'reshape' : _reshape , 'expand' : _expand, 'permute' : _permute})
 
-# Step 44 - bind_reduce_tensor_methods (not yet solved)
-# TODO: implement
+# Step 44 - bind_reduce_tensor_methods
+def bind_reduce_tensor_methods():
+    # TODO: attach sum and max reduction methods to the Tensor class
+    def f(operation):
+
+        def fn(self,axis = None,keepdim = False):  
+            if axis == None:
+                axis = tuple(range(len(self.shape)))
+            elif type(axis) == int:
+                axis = (axis,)
+            else :
+                axis = tuple(axis)
+            axis = tuple(a + len(self.shape) if a < 0 else a for a in axis)  
+            out = operation.apply(self,axis = axis)    
+            if keepdim :
+                return(out)
+            new_shape = tuple(s for i, s in enumerate(out.shape) if i not in axis)
+            ##si keepdim == False alors on renvoie un truc shape (n,) au lieu de (n,1)
+            return(Reshape.apply(out, shape=new_shape))
+    
+        return(fn)
+
+    for name, operation in [('sum', Sum),('max', Max)]:
+        method = f(operation)
+        setattr(Tensor, name, method)
+        
+
+
+
+    
+    pass
 
 # Step 45 - tensor_mean (not yet solved)
 # TODO: implement

@@ -351,8 +351,27 @@ def expand_function_forward(ctx, x, shape):
     ctx.input_shape = x.shape
     return(expand(x,shape))
 
-# Step 32 - expand_function_backward (not yet solved)
-# TODO: implement
+# Step 32 - expand_function_backward
+def expand_function_backward(ctx, grad_output):
+  # 1. Aligner les dimensions à droite avec des 1 devant
+  ndiff = len(grad_output.shape) - len(ctx.input_shape)
+  padded_in_shape = (1,) * ndiff + tuple(ctx.input_shape)
+
+  # 2. Repérer les axes qui ont été étirés (de 1 vers > 1)
+  axes = tuple(
+      i
+      for i, (in_dim, out_dim) in enumerate(
+          zip(padded_in_shape, grad_output.shape)
+      )
+      if in_dim == 1 and out_dim > 1
+  )
+
+  # 3. Sommer sur ces axes
+  if axes:
+    grad_output = r(grad_output, ReduceOps.SUM, axis=axes)
+
+  # 4. Redonner exactement la forme d'origine
+  return reshape(grad_output, ctx.input_shape)
 
 # Step 33 - permute_function_forward_backward (not yet solved)
 # TODO: implement

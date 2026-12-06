@@ -504,8 +504,35 @@ def bind_unary_tensor_methods():
       'sigmoid': lambda x: Sigmoid.apply(x),
   }
 
-# Step 41 - broadcasted (not yet solved)
-# TODO: implement
+# Step 41 - broadcasted
+class Expand(Function):
+    forward = expand_function_forward
+    backward = expand_function_backward
+def broadcasted(x, y):
+    # TODO: align two tensors to one common shape so an elementwise op can run
+    if len(x.shape) != len(y.shape):
+        ndims = max(len(x.shape),len(y.shape))
+        x_shape = (1,) * (ndims - len(x.shape)) + tuple(x.shape)
+        y_shape = (1,) * (ndims - len(y.shape)) + tuple(y.shape)
+        if x_shape != x.shape :
+            x = Reshape.apply(x,shape = x_shape)
+        if y_shape != y.shape :
+            y = Reshape.apply(y,shape = y_shape)
+        #on met la shape de tout le monde a la meme dimension
+    target = []
+    for (dx,dy) in zip(x.shape,y.shape) :
+        if dx == dy :
+            target.append(dx)
+        elif dx == 1 or dy == 1:
+            target.append(max(dx,dy))
+        else :
+            raise ValueError(f"Shapes {x.shape} and {y.shape} cannot be broadcast")
+    target = tuple(target)
+    if x.shape != target :
+        x = Expand.apply(x,shape = target)
+    if y.shape != target :
+        y = Expand.apply(y,shape = target)
+    return(x,y)
 
 # Step 42 - bind_binary_tensor_methods (not yet solved)
 # TODO: implement

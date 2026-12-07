@@ -621,8 +621,18 @@ def bind_reduce_tensor_methods():
     
     pass
 
-# Step 45 - tensor_mean (not yet solved)
-# TODO: implement
+# Step 45 - tensor_mean
+def tensor_mean(x, axis=None, keepdim=False):
+    # TODO: sum x over axis then divide by the number of reduced elements
+    if not hasattr(Tensor, "sum"):
+        bind_reduce_tensor_methods()
+    if not hasattr(Tensor, "mul"):
+        bind_binary_tensor_methods()
+    u = x.sum(axis = axis, keepdim = keepdim)
+    count = prod(x.shape) // prod(u.shape) 
+    ##donne le nombre d'élément sur lequel on a sommé 
+    return(u.mul(1.0/count))
+    pass
 
 # Step 46 - tensor_transpose (not yet solved)
 # TODO: implement

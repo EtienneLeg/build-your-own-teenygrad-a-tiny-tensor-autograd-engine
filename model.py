@@ -742,8 +742,27 @@ class Linear:
         return(L)
         pass
 
-# Step 52 - MLP (not yet solved)
-# TODO: implement
+# Step 52 - MLP
+if not hasattr(Tensor, "relu"):
+  for name, fn in bind_unary_tensor_methods().items():
+    setattr(Tensor, name, fn)
+class MLP:
+    """Two-layer MLP: Linear -> relu -> Linear."""
+    def __init__(self, in_features, hidden, out_features, seed=None):
+        # TODO: build two Linear layers (in->hidden, hidden->out)
+        self.first = Linear(in_features = in_features,out_features = hidden, seed = seed)
+        self.second = Linear(in_features = hidden,out_features = out_features,seed = seed + 1)
+        pass
+
+    def __call__(self, x):
+        # TODO: apply first layer, relu, then second layer
+        x = self.first(x)
+        x = x.relu()
+        return(self.second(x))
+
+    def parameters(self):
+        # TODO: return combined parameter list of both layers
+        return(self.first.parameters() + self.second.parameters())
 
 # Step 53 - sgd_step (not yet solved)
 # TODO: implement

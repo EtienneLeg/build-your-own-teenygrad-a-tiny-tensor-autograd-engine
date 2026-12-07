@@ -319,7 +319,7 @@ class Max(Function):
 def backward(self, grad_output):
     # TODO: route grad_output back to the input elements that were the maximum
     ##on va faire un mask pour detecter ou est ce qu'on transmet le gradient ou pas 
-    grad = expand(grad_output,self.input_shape)
+    grad = expand(grad_output,self.x.shape)
     max = expand(self.ret,self.x.shape)
 
     ones = LazyBuffer.const(1.0, self.x.shape)
@@ -761,8 +761,7 @@ class MLP:
         return(self.second(x))
 
     def parameters(self):
-        # TODO: return combined parameter list of both layers
-        return(self.first.parameters() + self.second.parameters())
+        return self.first.parameters() + self.second.parameters()
 
 # Step 53 - sgd_step
 def sgd_step(parameters, learning_rate):
@@ -799,8 +798,20 @@ def accuracy(logits, labels):
     U = logits_np.argmax(axis = -1)
     return float(np.mean(U == labels_np))
 
-# Step 57 - train_mlp (not yet solved)
-# TODO: implement
+# Step 57 - train_mlp
+def train_mlp(X, y, epochs=50, learning_rate=0.1, hidden=16, seed=0):
+    X_tensor = tensor_from_data(X)
+    out_features = int(np.max(y)) + 1
+    model = MLP(in_features=X_tensor.shape[1], hidden=hidden, out_features=out_features, seed=seed)
+    LL = []
+    for _ in range(epochs):
+        zero_grad(model.parameters())
+        lo = model(X_tensor)
+        L = sparse_categorical_cross_entropy(lo, y)
+        LL.append(float(L.lazydata._np))
+        tensor_backward(L)
+        sgd_step(model.parameters(), learning_rate)
+    return (model, LL)
 
 # Step 58 - evaluate_mlp (not yet solved)
 # TODO: implement

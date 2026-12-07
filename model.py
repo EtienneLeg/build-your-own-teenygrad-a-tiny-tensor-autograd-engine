@@ -649,8 +649,35 @@ def tensor_transpose(x, ax1=-2, ax2=-1):
     return(x.permute(order))
     pass
 
-# Step 47 - tensor_matmul_2d (not yet solved)
-# TODO: implement
+# Step 47 - tensor_matmul_2d
+if not hasattr(Tensor, "neg") and "bind_unary_tensor_methods" in globals():
+  bind_unary_tensor_methods()
+
+if not hasattr(Tensor, "add") and "bind_binary_tensor_methods" in globals():
+  bind_binary_tensor_methods()
+
+if not hasattr(Tensor, "reshape") and "bind_movement_tensor_methods" in globals():
+  for name, fn in bind_movement_tensor_methods().items():
+    setattr(Tensor, name, fn)
+
+if not hasattr(Tensor, "sum") and "bind_reduce_tensor_methods" in globals():
+  bind_reduce_tensor_methods()
+def tensor_matmul_2d(a, b):
+    # TODO: Compute a 2D matrix product using reshape, expand, mul, and sum.
+    ##ok dcp on fait un truc sur trois axes, puis on somme sur la dimension commune du milieu
+    ##repense a ce que c'est le pmat : ab[i,j] = sum(a[i,k]b[k,j]) d'où en décomposant c'est la somme sur la dimension commune a A et B des éléments produits  entre eux a[i,k] b[k,j]
+    (m,k) = a.shape
+    (K,n) = b.shape
+    a = a.reshape((m,k,1))
+    b = b.reshape((1,K,n))
+    if k == K :
+        a = a.expand((m,k,n))
+        b = b.expand((m,k,n))
+        u = a.mul(b)
+        out = u.sum(axis = 1)
+    return(out)
+    
+    pass
 
 # Step 48 - tensor_softmax (not yet solved)
 # TODO: implement

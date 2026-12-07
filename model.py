@@ -764,8 +764,14 @@ class MLP:
         # TODO: return combined parameter list of both layers
         return(self.first.parameters() + self.second.parameters())
 
-# Step 53 - sgd_step (not yet solved)
-# TODO: implement
+# Step 53 - sgd_step
+def sgd_step(parameters, learning_rate):
+    for p in parameters:
+        if p.grad is None:
+            continue
+        grad_np = p.grad.numpy() if isinstance(p.grad, Tensor) else np.asarray(p.grad)
+        p.data._np -= learning_rate * grad_np
+    return None
 
 # Step 54 - zero_grad (not yet solved)
 # TODO: implement

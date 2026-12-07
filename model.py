@@ -644,6 +644,7 @@ def tensor_transpose(x, ax1=-2, ax2=-1):
     
     order = [i for i in range(len(x.shape))]
     order[ax1],order[ax2] = ax2,ax1
+    order = tuple(order)
 
     return(x.permute(order))
     pass

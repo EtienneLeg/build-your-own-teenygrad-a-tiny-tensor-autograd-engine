@@ -634,8 +634,19 @@ def tensor_mean(x, axis=None, keepdim=False):
     return(u.mul(1.0/count))
     pass
 
-# Step 46 - tensor_transpose (not yet solved)
-# TODO: implement
+# Step 46 - tensor_transpose
+def tensor_transpose(x, ax1=-2, ax2=-1):
+    # TODO: swap axes ax1 and ax2 of tensor x using a permutation
+    if ax1 < 0:
+        ax1 = len(x.shape) + ax1
+    if  ax2 < 0 :
+        ax2 = len(x.shape) + ax2
+    
+    order = [i for i in range(len(x.shape))]
+    order[ax1],order[ax2] = ax2,ax1
+
+    return(x.permute(order))
+    pass
 
 # Step 47 - tensor_matmul_2d (not yet solved)
 # TODO: implement

@@ -679,8 +679,18 @@ def tensor_matmul_2d(a, b):
     
     pass
 
-# Step 48 - tensor_softmax (not yet solved)
-# TODO: implement
+# Step 48 - tensor_softmax
+if not hasattr(Tensor, "exp"):
+    Tensor.exp = lambda self: Exp.apply(self) # ou tensor_exp
+def tensor_softmax(x, axis=-1):
+    # TODO: turn logits into a probability distribution along the given axis
+    if not isinstance(x, Tensor):
+        x = tensor_from_data(x)
+    shifted = x.sub(x.max(axis=axis, keepdim=True))
+    ##faut faire la somme sur cet axe puis diviser par cette somme
+    exps = shifted.exp()
+    denom = exps.sum(axis=axis, keepdim=True)
+    return(exps.div(denom))
 
 # Step 49 - tensor_log_softmax (not yet solved)
 # TODO: implement

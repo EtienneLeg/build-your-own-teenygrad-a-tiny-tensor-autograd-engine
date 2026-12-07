@@ -58,7 +58,7 @@ class LazyBuffer:
 
     def __init__(self, np_array):
         # TODO: wrap np_array as an ndarray and expose shape and dtype
-        self._np = np.array(np_array)
+        self._np = np.array(np_array,dtype = np.float64)
         self.shape = self._np.shape
         self.dtype = self._np.dtype
 
@@ -392,7 +392,7 @@ class Tensor:
         if isinstance(data, LazyBuffer):
             self.lazydata = data
         else :
-            self.lazydata = LazyBuffer(np.array(data,dtype = np.float32))
+            self.lazydata = LazyBuffer(np.array(data,dtype = np.float64))
         self.requires_grad = requires_grad
         self.grad = None
         self._ctx = _ctx
@@ -692,8 +692,15 @@ def tensor_softmax(x, axis=-1):
     denom = exps.sum(axis=axis, keepdim=True)
     return(exps.div(denom))
 
-# Step 49 - tensor_log_softmax (not yet solved)
-# TODO: implement
+# Step 49 - tensor_log_softmax
+if not hasattr(Tensor, "log"):
+    Tensor.log = lambda self: Log.apply(self) # ou tensor_exp
+
+def tensor_log_softmax(x, axis=-1):
+    # TODO: compute the log of the softmax of x along axis, numerically stable
+    shifted = x.sub(x.max(axis=axis, keepdim=True))
+    return(shifted.sub(shifted.exp().sum(axis=axis, keepdim=True).log()))
+    pass
 
 # Step 50 - sparse_categorical_cross_entropy (not yet solved)
 # TODO: implement

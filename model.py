@@ -791,8 +791,15 @@ def make_toy_digit_dataset(num_samples, seed=0):
     return(X,y)
     pass
 
-# Step 56 - accuracy (not yet solved)
-# TODO: implement
+# Step 56 - accuracy
+def accuracy(logits, labels):
+    # TODO: fraction of rows whose argmax over the class axis equals the label
+    logits_np = logits.numpy() if isinstance(logits, Tensor) else np.asarray(logits)
+    U = logits_np.argmax(axis = -1)
+    j = 0
+    for i in range(len(labels)):
+        j += (U[i]==labels[i])
+    return(float(j/len(labels)))
 
 # Step 57 - train_mlp (not yet solved)
 # TODO: implement
